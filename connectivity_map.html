@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oraiyan Neo City — Connectivity Map</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', sans-serif; background: #0a0a0a; color: #fff; min-height: 100vh; }
+  .header { background: linear-gradient(135deg, #1a1a1a, #0f0f0f); padding: 24px 32px; border-bottom: 1px solid #222; display: flex; align-items: center; gap: 16px; }
+  .logo-circle { width: 48px; height: 48px; background: linear-gradient(135deg, #FF6B00, #FF8C00); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; color: white; }
+  .header-text h1 { font-size: 20px; font-weight: 600; color: #fff; }
+  .header-text p { font-size: 13px; color: #888; margin-top: 2px; }
+  .tabs { display: flex; gap: 0; background: #111; border-bottom: 1px solid #222; padding: 0 32px; }
+  .tab { padding: 14px 20px; font-size: 13px; cursor: pointer; color: #666; border-bottom: 2px solid transparent; transition: all 0.2s; }
+  .tab.active { color: #FF6B00; border-bottom-color: #FF6B00; }
+  .content { padding: 32px; }
+  .map-container { background: #111; border-radius: 12px; border: 1px solid #222; overflow: hidden; position: relative; }
+  .map-header { padding: 16px 20px; border-bottom: 1px solid #222; display: flex; justify-content: space-between; align-items: center; }
+  .map-header h3 { font-size: 14px; font-weight: 500; color: #aaa; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #666; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .map-svg-area { padding: 24px; }
+  svg { width: 100%; height: auto; display: block; }
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 24px; }
+  .card { background: #111; border: 1px solid #222; border-radius: 10px; padding: 16px; }
+  .card-icon { font-size: 20px; margin-bottom: 8px; }
+  .card-title { font-size: 13px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+  .card-sub { font-size: 12px; color: #666; }
+  .card-dist { font-size: 18px; font-weight: 700; color: #FF6B00; margin-top: 8px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .infra-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .infra-card { background: #111; border: 1px solid #222; border-radius: 10px; padding: 16px; text-align: center; }
+  .infra-icon { font-size: 28px; margin-bottom: 8px; }
+  .infra-title { font-size: 13px; font-weight: 600; color: #fff; }
+  .infra-desc { font-size: 11px; color: #666; margin-top: 4px; line-height: 1.5; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; margin-bottom: 8px; }
+  .badge-green { background: #0f2e1a; color: #4ade80; }
+  .badge-orange { background: #2e1a0f; color: #fb923c; }
+  .badge-blue { background: #0f1e2e; color: #60a5fa; }
+  .footer { text-align: center; padding: 20px; color: #444; font-size: 11px; border-top: 1px solid #1a1a1a; margin-top: 32px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo-circle">ON</div>
+  <div class="header-text">
+    <h1>Oraiyan Neo City</h1>
+    <p>Kaggalipura, Kanakapura Road, Bengaluru</p>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('map')">Location Map</div>
+  <div class="tab" onclick="showTab('distances')">Key Distances</div>
+  <div class="tab" onclick="showTab('infra')">Infrastructure</div>
+</div>
+
+<div class="content">
+
+  <div id="map" class="panel active">
+    <div class="map-container">
+      <div class="map-header">
+        <h3>Connectivity Overview — Kanakapura Road Corridor</h3>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#FF6B00"></div>Project</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#60a5fa"></div>Metro</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#4ade80"></div>Education</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#f472b6"></div>Healthcare</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#facc15"></div>Lifestyle</div>
+        </div>
+      </div>
+      <div class="map-svg-area">
+        <svg viewBox="0 0 800 520" xmlns="http://www.w3.org/2000/svg">
+          <!-- Road lines -->
+          <line x1="400" y1="0" x2="400" y2="520" stroke="#2a2a2a" stroke-width="12"/>
+          <line x1="400" y1="0" x2="400" y2="520" stroke="#FF6B00" stroke-width="2" stroke-dasharray="8,6" opacity="0.4"/>
+          <text x="415" y="30" fill="#FF6B00" font-size="10" opacity="0.7">Kanakapura Road</text>
+
+          <line x1="0" y1="200" x2="800" y2="200" stroke="#2a2a2a" stroke-width="8"/>
+          <line x1="0" y1="200" x2="800" y2="200" stroke="#888" stroke-width="1.5" stroke-dasharray="6,5" opacity="0.4"/>
+          <text x="610" y="193" fill="#888" font-size="10" opacity="0.7">NICE Ring Road</text>
+
+          <line x1="600" y1="0" x2="200" y2="520" stroke="#1a1a1a" stroke-width="6"/>
+          <text x="620" y="80" fill="#666" font-size="9" opacity="0.6">Mysore Road</text>
+
+          <!-- Project Pin -->
+          <circle cx="400" cy="360" r="18" fill="#FF6B00"/>
+          <circle cx="400" cy="360" r="12" fill="#fff"/>
+          <circle cx="400" cy="360" r="6" fill="#FF6B00"/>
+          <text x="430" y="355" fill="#FF6B00" font-size="11" font-weight="700">ORAIYAN</text>
+          <text x="430" y="368" fill="#FF6B00" font-size="11" font-weight="700">NEO CITY</text>
+          <text x="430" y="380" fill="#888" font-size="9">Kaggalipura</text>
+
+          <!-- Metro Stations -->
+          <circle cx="400" cy="130" r="10" fill="#60a5fa"/>
+          <text x="415" y="128" fill="#60a5fa" font-size="10" font-weight="600">JP Nagar Metro</text>
+          <text x="415" y="140" fill="#666" font-size="9">~18 km</text>
+          <line x1="400" y1="140" x2="400" y2="340" stroke="#60a5fa" stroke-width="1" stroke-dasharray="4,4" opacity="0.4"/>
+
+          <circle cx="400" cy="190" r="8" fill="#60a5fa"/>
+          <text x="415" y="188" fill="#60a5fa" font-size="9" font-weight="600">Konankunte Metro</text>
+          <text x="415" y="200" fill="#666" font-size="9">~12 km</text>
+
+          <circle cx="400" cy="240" r="8" fill="#60a5fa"/>
+          <text x="415" y="238" fill="#60a5fa" font-size="9" font-weight="600">Silk Institute Metro</text>
+          <text x="415" y="250" fill="#666" font-size="9">~10 km</text>
+
+          <!-- Education -->
+          <circle cx="280" cy="310" r="8" fill="#4ade80"/>
+          <text x="180" y="308" fill="#4ade80" font-size="9" font-weight="600">Dayananda Sagar</text>
+          <text x="190" y="320" fill="#666" font-size="9">College ~8 km</text>
+          <line x1="288" y1="310" x2="382" y2="352" stroke="#4ade80" stroke-width="1" stroke-dasharray="3,3" opacity="0.3"/>
+
+          <circle cx="320" cy="430" r="8" fill="#4ade80"/>
+          <text x="220" y="428" fill="#4ade80" font-size="9" font-weight="600">Edify School</text>
+          <text x="230" y="440" fill="#666" font-size="9">Kanakapura ~5 km</text>
+          <line x1="328" y1="430" x2="390" y2="365" stroke="#4ade80" stroke-width="1" stroke-dasharray="3,3" opacity="0.3"/>
+
+          <!-- Healthcare -->
+          <circle cx="530" cy="290" r="8" fill="#f472b6"/>
+          <text x="545" y="288" fill="#f472b6" font-size="9" font-weight="600">Manipal Hospital</text>
+          <text x="545" y="300" fill="#666" font-size="9">~15 km</text>
+          <line x1="522" y1="290" x2="418" y2="352" stroke="#f472b6" stroke-width="1" stroke-dasharray="3,3" opacity="0.3"/>
+
+          <circle cx="530" cy="390" r="8" fill="#f472b6"/>
+          <text x="545" y="388" fill="#f472b6" font-size="9" font-weight="600">Aksha Hospital</text>
+          <text x="545" y="400" fill="#666" font-size="9">~6 km</text>
+          <line x1="522" y1="390" x2="418" y2="365" stroke="#f472b6" stroke-width="1" stroke-dasharray="3,3" opacity="0.3"/>
+
+          <!-- Lifestyle -->
+          <circle cx="180" cy="200" r="8" fill="#facc15"/>
+          <text x="90" y="198" fill="#facc15" font-size="9" font-weight="600">Art of Living</text>
+          <text x="95" y="210" fill="#666" font-size="9">Intl Centre ~12 km</text>
+
+          <circle cx="280" cy="440" r="8" fill="#facc15"/>
+          <text x="160" y="438" fill="#facc15" font-size="9" font-weight="600">Guhantara Resort</text>
+          <text x="175" y="450" fill="#666" font-size="9">~8 km</text>
+
+          <circle cx="560" cy="160" r="8" fill="#facc15"/>
+          <text x="575" y="158" fill="#facc15" font-size="9" font-weight="600">Forum Mall</text>
+          <text x="575" y="170" fill="#666" font-size="9">~22 km</text>
+
+          <!-- Electronic City -->
+          <circle cx="650" cy="380" r="10" fill="#a78bfa"/>
+          <text x="665" y="378" fill="#a78bfa" font-size="10" font-weight="600">Electronic City</text>
+          <text x="665" y="390" fill="#666" font-size="9">~30 km via PRR</text>
+          <line x1="640" y1="380" x2="418" y2="365" stroke="#a78bfa" stroke-width="1" stroke-dasharray="3,3" opacity="0.3"/>
+
+          <!-- TK Falls -->
+          <circle cx="480" cy="450" r="8" fill="#facc15"/>
+          <text x="495" y="448" fill="#facc15" font-size="9" font-weight="600">TK Falls</text>
+          <text x="495" y="460" fill="#666" font-size="9">~10 km</text>
+
+          <!-- Road labels -->
+          <text x="30" y="460" fill="#444" font-size="9">Bannerghatta Road →</text>
+          <text x="600" y="510" fill="#444" font-size="9">Kanakapura →</text>
+
+          <!-- PRR indicator -->
+          <rect x="5" y="460" width="140" height="20" rx="3" fill="#1a1a1a" stroke="#333" stroke-width="1"/>
+          <text x="12" y="473" fill="#888" font-size="9">PRR (Upcoming) — major boost</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div id="distances" class="panel">
+    <div class="cards-grid">
+      <div class="card">
+        <div class="badge badge-blue">Metro</div>
+        <div class="card-title">JP Nagar Metro</div>
+        <div class="card-sub">Namma Metro Green Line</div>
+        <div class="card-dist">~18 km</div>
+      </div>
+      <div class="card">
+        <div class="badge badge-blue">Metro</div>
+        <div class="card-title">Konankunte Cross Metro</div>
+        <div class="card-sub">Namma Metro Green Line</div>
+        <div class="card-dist">~12 km</div>
+      </div>
+      <div class="card">
+        <div class="badge badge-blue">Metro</div>
+        <div class="card-title">Silk Institute Metro</div>
+        <div class="card-sub">Namma Metro Green Line</div>
+        <div class="card-dist">~10 km</div>
+      </div>
+      <div class="card">
+        <div class="badge badge-orange">IT Hub</div>
+        <div class="card-title">Electronic City</div>
+        <div class="card-sub">Via Hosur Road / PRR</div>
+        <div class="card-dist">~30 km</div>
+      </div>
+      <div class="card">
+        <div class="badge badge-green">Education</div>
+        <div class="card-title">Dayananda Sagar College</div>
+        <div class="card-sub">Kanakapura Road</div>
+        <div class="card-dist">~8 km</div>
+      </div>
+      <div class="card">
+        <div class="badge badge-green">Education</div>
+        <div class="card-title">Edify School Kanakapura</div>
+        <div class="card-sub">Kanakapura Road</div>
+        <div class="card-dist">~5 km</div>
+      </div>
+      <div class="card">
+        <div class="badge badge-green">Education</div>
+        <div class="card-title">Podar International School</div>
+        <div class="card-sub">South Bengaluru</div>
+        <div class="card-dist">~14 km</div>
+      </div>
+      <div class="card">
+        <div class="badge" style="background:#2e0f1a;color:#f472b6">Healthcare</div>
+        <div class="card-title">Manipal Hospitals</div>
+        <div class="card-sub">Kanakapura Road</div>
+        <div class="card-dist">~15 km</div>
+      </div>
+      <div class="card">
+        <div class="badge" style="background:#2e0f1a;color:#f472b6">Healthcare</div>
+        <div class="card-title">Aksha Hospital</div>
+        <div class="card-sub">Kanakapura Road</div>
+        <div class="card-dist">~6 km</div>
+      </div>
+      <div class="card">
+        <div class="badge badge-orange">Lifestyle</div>
+        <div class="card-title">Forum Mall</div>
+        <div class="card-sub">JP Nagar</div>
+        <div class="card-dist">~22 km</div>
+      </div>
+      <div class="card">
+        <div class="badge badge-orange">Lifestyle</div>
+        <div class="card-title">Art of Living Centre</div>
+        <div class="card-sub">Udayapura</div>
+        <div class="card-dist">~12 km</div>
+      </div>
+      <div class="card">
+        <div class="badge badge-orange">Nature</div>
+        <div class="card-title">TK Falls</div>
+        <div class="card-sub">Kanakapura</div>
+        <div class="card-dist">~10 km</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="infra" class="panel">
+    <div class="infra-grid">
+      <div class="infra-card">
+        <div class="infra-icon">🚇</div>
+        <div class="badge badge-blue">Upcoming</div>
+        <div class="infra-title">Metro Extension</div>
+        <div class="infra-desc">Double-decker flyover + Namma Metro extension from JP Nagar to Kanakapura</div>
+      </div>
+      <div class="infra-card">
+        <div class="infra-icon">🛣️</div>
+        <div class="badge badge-orange">Upcoming</div>
+        <div class="infra-title">PRR — Peripheral Ring Road</div>
+        <div class="infra-desc">Connects Kanakapura Road to all major national highways and IT corridors</div>
+      </div>
+      <div class="infra-card">
+        <div class="infra-icon">🔄</div>
+        <div class="badge badge-orange">Upcoming</div>
+        <div class="infra-title">STRR — Satellite Town Ring Road</div>
+        <div class="infra-desc">Links Kanakapura to Anekal, Ramanagara, Devanahalli, Airport and more</div>
+      </div>
+      <div class="infra-card">
+        <div class="infra-icon">✈️</div>
+        <div class="badge badge-blue">Proposed</div>
+        <div class="infra-title">Airport at Kaggalipura</div>
+        <div class="infra-desc">Proposed airport directly in Kaggalipura — massive land value appreciation driver</div>
+      </div>
+      <div class="infra-card">
+        <div class="infra-icon">🏗️</div>
+        <div class="badge badge-green">Active</div>
+        <div class="infra-title">NH 209 — 6 Lane Upgrade</div>
+        <div class="infra-desc">Highway expansion from Bengaluru to Kanakapura. 7 km land acquisition completed</div>
+      </div>
+      <div class="infra-card">
+        <div class="infra-icon">🏭</div>
+        <div class="badge badge-green">Planned</div>
+        <div class="infra-title">900+ Acre Industrial Hub</div>
+        <div class="infra-desc">State government's largest upcoming industrial expansion near Kaggalipura</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  Oraiyan Neo City — Kaggalipura, Kanakapura Road, Bengaluru | BMRDA Approved | RERA Approved | E-Khata<br>
+  Disclaimer: Distances are approximate. Map not to scale.
+</div>
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
